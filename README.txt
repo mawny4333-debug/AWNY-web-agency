@@ -1,10 +1,18 @@
-AWNY web website
+AWNY web (عوني ويب)
 
-To preview: open index.html in a browser.
-Files:
-- index.html: page content
-- style.css: responsive design and styling
-- script.js: mobile menu and navigation behavior
-- assets/mascot.png: generated mascot artwork
+Frontend:
+- index.html
+- policies.html
+- style.css / script.js / chat.js / config.js
+- assets/
 
-Contact links are configured with the phone number 01220343149, WhatsApp number 201220343149, and Instagram account __mohamed_awny_.
+Backend:
+- backend/ (Node.js + Express + SQLite)
+- GitHub Pages cannot run the backend. Deploy backend separately, then set API_BASE_URL in config.js.
+- AI responses require OPENAI_API_KEY configured only on backend.
+- WhatsApp +201220343149 is designated as the human support channel.
+
+Google:
+- robots.txt and sitemap.xml are included.
+- Submit the sitemap in Google Search Console and verify site ownership.
+- SEO improvements help discovery but cannot guarantee first position on Google.

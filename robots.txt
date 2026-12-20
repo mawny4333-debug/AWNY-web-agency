@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://mawny4333-debug.github.io/AWNY-web-agency/sitemap.xml
