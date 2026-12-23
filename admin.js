@@ -9,7 +9,7 @@ function lock(){
  orders=[];$('orders').replaceChildren();$('panel').hidden=true;login.hidden=false;editor.reset()
 }
 async function call(path,body){
- const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(45000)}:{signal:AbortSignal.timeout(45000)})
+ const r=await awnyFetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{},45000)
  if(r.status===401)lock()
  if(!r.ok)throw Error(({401:'راجع بيانات الدخول أو سجّل الدخول مجددًا.',429:'محاولات كتير، انتظر دقيقة.',503:'اضبط بيانات الإدارة في متغيرات السيرفر.',400:'راجع الحقول والرابط.'})[r.status]||'تعذّر تنفيذ العملية.')
  return r.json()

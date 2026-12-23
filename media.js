@@ -40,3 +40,19 @@ function mark(el,m,who){
  if(m.author!==who)return
  const small=document.createElement('small');small.dataset.mid=m.id;el.append(small)
 }
+
+// Avoid depending on AbortSignal.timeout in older mobile browsers.
+async function awnyFetch(url, options, milliseconds) {
+ const controller = typeof AbortController === 'function' ? new AbortController() : null
+ let timer
+ try {
+  const deadline = new Promise((_,reject)=>{
+   timer=setTimeout(()=>{
+    reject(new Error(tr('انتهت مهلة الاتصال. راجع اتصالك وحاول مرة أخرى.','Connection timed out. Please retry.')))
+    if(controller)controller.abort()
+   },milliseconds)
+  })
+  const request=fetch(url,controller?{...options,signal:controller.signal}:options)
+  return await Promise.race([request,deadline])
+ } finally { clearTimeout(timer) }
+}

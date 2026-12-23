@@ -50,7 +50,7 @@ form.onsubmit=async e=>{
  const btn=form.querySelector('button'),out=document.querySelector('#receipt')
  btn.disabled=true;out.textContent=tr('جاري إرسال طلبك…','Submitting…')
  try{
- const res=await fetch(api+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),lang:englishUI?'en':'ar'}),signal:AbortSignal.timeout(15000)})
+ const res=await awnyFetch(api+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),lang:englishUI?'en':'ar'})},15000)
  if(!res.ok){out.textContent=res.status===400?tr('راجع الاسم والبريد والتفاصيل.','Check your name, email and description.'):tr('تعذّر إرسال الطلب. حاول لاحقًا أو راسلنا على mawny4333@gmail.com','Unable to submit. Please retry or email mawny4333@gmail.com');return}
  const {id}=await res.json();if(!id)throw Error()
  reviewSection.hidden=true;tracker.elements.namedItem('email').value=form.elements.namedItem('email').value;tracker.elements.namedItem('id').value=id;resultBox.textContent='';form.reset();out.textContent=tr('استلمنا طلبك رقم ','Your reference is ')+id+tr(' . احتفظ بالرقم، وهنرد عليك بالإيميل.','. Save this number. We will reply by email.');const go=document.createElement('a');go.href='#track';go.className='text-link';go.textContent=tr(' متابعة الطلب ←',' Track order →');out.append(go)
@@ -101,7 +101,7 @@ tracker.onsubmit=async e=>{
  reviewSection.hidden=true;const version=++lookup
  resultBox.textContent=tr('بنراجع الطلب…','Looking up your order…')
  try{
- const r=await fetch(api+'/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(tracker))),signal:AbortSignal.timeout(12000)})
+ const r=await awnyFetch(api+'/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(tracker)))},12000)
  const data=await r.json()
  if(version!==lookup)return
  if(!r.ok){resultBox.textContent=r.status===404?tr('راجع رقم الطلب والإيميل مع بعض.','Check your order number and email together.'):r.status===429?tr('محاولات كتير. جرّب بعد دقيقة.','Too many attempts. Try in a minute.'):tr('تعذّر عرض الطلب حاليًا.','Order information is unavailable.');return}

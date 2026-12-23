@@ -10,7 +10,7 @@
  function draw(rows){
   if(!rows.length)return
   name.hidden=true;name.required=false
-  const latest=rows.at(-1)
+  const latest=rows[rows.length-1]
   if(!panel.hidden&&!document.hidden)remember(latest.id)
   else if(latest.author==='awny'&&latest.id>seen)$('newReply').hidden=false
   if(latest.id<=last)return
@@ -38,7 +38,7 @@
   }
   busy=true
   try{
-   const res=await fetch(AWNY_CONFIG.API_BASE_URL+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,name:name.value.trim(),message,file,read:!panel.hidden&&!document.hidden}),signal:AbortSignal.timeout(45000)})
+   const res=await awnyFetch(AWNY_CONFIG.API_BASE_URL+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({secret,name:name.value.trim(),message,file,read:!panel.hidden&&!document.hidden})},45000)
    const data=await res.json()
    if(v!==version)return
    if(!res.ok||!Array.isArray(data.messages))throw Error()
@@ -46,7 +46,7 @@
    if(data.online!==undefined)$('presence').textContent=data.online?tr('عوني متصل الآن','Awny is online'):tr('اترك رسالة لعوني','Leave Awny a message')
    if(file)upload.reset()
    if(message&&message===input.value.trim())input.value=''
-   state.textContent=temporary?tr('المتابعة متاحة في الصفحة دي فقط.','Only available on this page.'):data.messages.at(-1)?.author==='visitor'?tr('اتسجلت رسالتك. هتلاقي الرد هنا.','Message saved. Replies will appear here.'):''
+   state.textContent=temporary?tr('المتابعة متاحة في الصفحة دي فقط.','Only available on this page.'):data.messages[data.messages.length-1]?.author==='visitor'?tr('اتسجلت رسالتك. هتلاقي الرد هنا.','Message saved. Replies will appear here.'):''
   }catch{if(v===version)state.textContent=message?tr('تعذّر تأكيد الإرسال. راجع المحادثة قبل إعادة المحاولة.','Could not confirm delivery. Check the chat before retrying.'):tr('تعذّر تحديث المحادثة. بنحاول تاني.','Unable to update. Retrying…')}
   finally{if(v===version)busy=false;if(message){pending=false;form.querySelector('button').disabled=false}}
  }

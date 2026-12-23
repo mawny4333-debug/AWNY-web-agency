@@ -5,7 +5,7 @@ const deviceAlerts=(()=>{
  const supported=window.isSecureContext&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window
  const blocked='الإشعارات محظورة. اسمح بالإشعارات لموقع الإدارة من إعدادات المتصفح ثم حدّث الصفحة.'
  const send=async(action,values={})=>{
- const res=await fetch('/api/admin/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...values}),signal:AbortSignal.timeout(15000)})
+ const res=await awnyFetch('/api/admin/push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,...values})},15000)
  if(!res.ok)throw Error(({400:'الاشتراك غير صالح. جرّب متصفحًا آخر.',401:'سجّل الدخول من جديد.',409:'وصلت لحد ١٠ أجهزة. أوقف الأجهزة القديمة أولًا.',410:'الاشتراك انتهى. فعّل الإشعارات مجددًا.',502:'تعذّر إرسال التجربة من السيرفر. راجع اتصال Railway بخدمة الإشعارات.'})[res.status]||'تعذّر تحديث الإشعارات. حاول مجددًا.')
  return res.json()
  }
