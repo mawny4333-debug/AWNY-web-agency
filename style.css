@@ -138,3 +138,72 @@ a:hover .gmail3d,a:focus-visible .gmail3d{transform:perspective(140px) rotateY(8
 #reply textarea{resize:vertical;min-width:0}
 @media(max-width:680px){.split{grid-template-columns:minmax(0,1fr)}#rooms{display:flex;gap:8px;max-height:135px;padding:6px}#rooms button{flex:0 0 156px}#history{height:34dvh}.thread{padding:10px}.awny-chat>header{padding:9px 12px}}
 @media(prefers-reduced-motion:reduce){.gmail3d{transition:none}}
+#nav{gap:clamp(10px,1.5vw,27px)}
+#nav a{white-space:nowrap}
+#progressResult:not(:empty){display:block;border-radius:16px;padding:20px;background:#080e21;border:1px solid #75c7ff42}
+#progressResult strong{font-size:19px;color:#86d7ff}
+#progressResult p{white-space:pre-line;margin-bottom:0}
+.rail,.stats,.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
+.rail span{color:#aeb6cc;border-top:4px solid #344261;padding-top:8px;font-size:13px}
+.rail .done{color:#64efcf;border-color:#37d5be}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats div{padding:18px;border:1px solid #354870;border-radius:18px;background:linear-gradient(125deg,#152443,#101327);color:#c8d8f9}
+.stats strong{display:block;font:700 32px Arial;color:#8fd8ff;margin-top:10px}
+.stats div:nth-child(4) strong{color:#64efcf}
+.desk .alerts{color:#ccdcf6;font-size:14px;margin-bottom:15px}
+#alertInfo,#newOrders{color:#ffce83}
+.desk .tools input[type=search]{flex:1;min-width:150px}
+.desk .tools input[type=checkbox]{display:inline;width:auto;accent-color:#569dff}
+.fields label{font-size:14px;color:#cedaf6}
+.fields select{display:block;width:100%}
+.fields input{color-scheme:dark}
+.dirty button[type=submit]{outline:2px solid #64efcf}
+@media(max-width:1150px){.topbar{padding-inline:3%}#nav{font-size:12px}}
+@media(max-width:680px){.fields{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.desk .bar{gap:8px}.desk button{font-size:14px}.rail span{font-size:11px}}
+
+/* AWNY studio */
+.brand-mark{isolation:isolate;flex:none;position:relative;width:48px;height:42px;border:1px solid #96ebff99;border-radius:13px 7px 13px 7px;letter-spacing:-3px;padding-right:4px;font:italic 1000 21px/1 Arial,sans-serif;direction:ltr;color:#f5fcff;background:linear-gradient(146deg,#48e5ff 0%,#236cf3 34%,#4035ca 64%,#a363fa);text-shadow:0 2px #273999,0 3px 4px #162983;box-shadow:inset 1px 1px 3px #e7fcff88,0 2px #3245bb,0 4px #352589,0 9px 24px #375df477;transform:perspective(150px) rotateX(12deg) rotateY(-14deg);animation:none;overflow:hidden;transition:transform .35s}
+.brand-mark:after{position:absolute;content:"";inset:0;background:linear-gradient(115deg,transparent 36%,#ffffff88 47%,transparent 58%);transform:translateX(-110%);animation:shineAW 6s ease-in-out infinite}
+@keyframes shineAW{0%,65%{transform:translateX(-110%)}95%,100%{transform:translateX(110%)}}
+.brand:hover .brand-mark{transform:perspective(160px) rotateY(18deg) translateY(-2px)}
+.switchLang,.filters button{display:inline-flex;justify-content:center;align-items:center;border:1px solid #47629c;background:#111a32;color:#d9edff;border-radius:30px;padding:7px 15px;font:700 13px Cairo,Arial,sans-serif;cursor:pointer}
+.switchLang{padding:7px 11px}
+#nav{gap:clamp(9px,1.2vw,23px)}
+.filters{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0}
+.filters [aria-pressed=true],.switchLang:hover{background:#1d64dc;border-color:#76d9ff;color:white}
+.offerPrice{display:block;color:#8ce5ff;font-size:14px;margin-top:14px}
+.service-card .text-link{margin-top:12px;display:inline-block}
+.service-card:hover{transform:perspective(750px) rotateX(3deg) translateY(-6px)}
+#reviewsList{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));color:#bac7df}
+#reviewsList .box{padding:22px}
+.stars{color:#ffd26f;letter-spacing:3px}
+details{border-bottom:1px solid #475a7a66;padding:16px 0;line-height:1.9}
+details p{color:#bec8dc;white-space:pre-line}
+summary{cursor:pointer;color:#e7efff;font-weight:700}
+details[open] summary,.project summary{color:#81d5ff}
+.project>div{min-width:0;max-width:100%}
+#metrics{padding:14px 18px;background:#102239;color:#b5eeff;border-radius:16px;line-height:1.9}
+.desk input[type=checkbox]{display:inline;width:auto}
+.attachment{display:block;position:relative;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#97d7ff;font-size:12px;max-width:100%}
+.attachment:focus-within{outline:1px solid #95ecff}
+.attachment .filePick{position:absolute!important;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#reply{display:grid;grid-template-columns:minmax(0,1fr) auto}
+#reply .attachment{grid-column:1/-1}
+.chat-bubble button{display:block;font:inherit;color:white;background:#152441;padding:6px 13px;cursor:pointer;border-radius:10px;border:1px solid #7990cf;margin:5px 0}
+.chat-bubble [data-mid]{color:#88e9f9;margin:4px 0 0}
+#chat-form{min-height:0}
+#chat-form div input{width:0}
+#chat-messages{min-height:68px}
+@media(max-height:500px){.awny-chat{overflow:auto}#chat-messages{flex:1 0 140px}#chat-form{flex:none}}
+html[lang=en] .hero h1,html[lang=en] .project h3{text-align:start}
+html[lang=en] .spot strong{font-size:clamp(34px,4vw,54px);line-height:1.15}
+html[lang=en] .nav-cta{white-space:nowrap}
+@media(max-width:1180px){
+ .topbar{gap:12px}.menu-toggle{display:block;order:3;cursor:pointer}
+ #nav{display:none;position:absolute;top:100%;left:0;right:0;padding:16px 6%;background:#0a1023;flex-direction:column;overflow-y:auto;max-height:75dvh;font-size:14px}
+ #nav.open{display:flex}.nav-cta{margin:0}.switchLang{margin-inline-start:auto}
+}
+@media(max-width:600px){.brand{font-size:15px;gap:7px}.brand-mark{width:37px;height:34px;font-size:17px}.topbar{gap:7px}.nav-cta{padding:8px 10px;font-size:11px}.switchLang{font-size:11px;padding:7px 9px}.nav-cta span{display:none}html[lang=en] .hero h1{text-align:center}}
+@media(max-width:385px){.topbar .nav-cta{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.chat-bubble img{max-width:100%;max-height:200px;object-fit:contain;border-radius:10px}
