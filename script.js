@@ -38,29 +38,38 @@ if(finePointer&&!reduceMotion){
     });
     card.addEventListener('pointerleave',()=>{card.style.transform='';});
   });
-  const art=document.querySelector('.hero-art');
-  art?.addEventListener('pointermove',event=>{
-    const r=art.getBoundingClientRect();
-    const x=(event.clientX-r.left)/r.width-.5;
-    const y=(event.clientY-r.top)/r.height-.5;
-    art.style.setProperty('--art-x',`${x*12}px`);
-    art.style.setProperty('--art-y',`${y*12}px`);
-  });
 }
-
-// Lead form: prepare a WhatsApp message for the site owner.
-document.querySelector('#project-form')?.addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const message=`طلب جديد من موقع AWNY web%0Aالاسم: ${encodeURIComponent(data.get('name'))}%0Aنوع المشروع: ${encodeURIComponent(data.get('type'))}%0Aالتفاصيل: ${encodeURIComponent(data.get('details')||'لم يحدد بعد')}`;window.open(`https://wa.me/201220343149?text=${message}`,'_blank','noopener');});
-// Reveal sections gently as they enter the viewport.
-if('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){const observer=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');observer.unobserve(entry.target)}}),{threshold:.12});document.querySelectorAll('.work-card,.package-card,.request-box').forEach(el=>observer.observe(el));}
-
-// Switch between the three illustrated mascot poses.
-const mascotImage=document.querySelector('#mascot-image');
-const poseButtons=[...document.querySelectorAll('.pose-btn')];
-const poseFiles={ok:'assets/mascot-ok.png',mug:'assets/mascot-mug.png',laptop:'assets/mascot-laptop.png'};
-poseButtons.forEach(button=>button.addEventListener('click',()=>{
-  const pose=button.dataset.pose;
-  if(!mascotImage||!poseFiles[pose])return;
-  mascotImage.style.opacity='0';
-  window.setTimeout(()=>{mascotImage.src=poseFiles[pose];mascotImage.alt=({ok:'شخصية AWNY تعمل إشارة تمام',mug:'شخصية AWNY تحمل مج الباشمبرمج',laptop:'شخصية AWNY تحمل لابتوب'}[pose]);mascotImage.style.opacity='1';},130);
-  poseButtons.forEach(item=>item.classList.toggle('active',item===button));
-}));
+const form=document.querySelector('#project-form'),api=AWNY_CONFIG.API_BASE_URL
+function choose(a,i){a.onclick=()=>{form.elements.type.selectedIndex=i+1}}
+document.querySelectorAll('.service-card').forEach((card,i)=>{
+ const a=document.createElement('a');a.href='#request';a.className='text-link';a.textContent='اطلب الخدمة ←';choose(a,i);card.append(a)
+})
+document.querySelectorAll('.package-card a').forEach((a,i)=>choose(a,[0,3,1][i]))
+form.onsubmit=async e=>{
+ e.preventDefault()
+ const btn=form.querySelector('button'),out=document.querySelector('#receipt')
+ btn.disabled=true;out.textContent='جاري إرسال طلبك…'
+ try{
+ const res=await fetch(api+'/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form))),signal:AbortSignal.timeout(15000)})
+ if(!res.ok){out.textContent=res.status===400?'راجع الاسم والبريد والتفاصيل.':'تعذّر إرسال الطلب. حاول لاحقًا أو راسلنا على mawny4333@gmail.com';return}
+ const {id}=await res.json();if(!id)throw Error()
+ form.reset();out.textContent='استلمنا طلبك رقم '+id+' . احتفظ بالرقم، وهنرد عليك بالإيميل.'
+ }catch{out.textContent='تعذّر تأكيد الاستلام. تواصل معنا على mawny4333@gmail.com'}finally{btn.disabled=false}
+}
+function display(list){
+ const works=document.querySelector('#works')
+ works.replaceChildren()
+ if(!list.length){works.textContent='هنضيف أعمال جديدة قريب.';return}
+ list.forEach(({title,description,url},i)=>{
+ const row=document.createElement('article')
+ row.className='project'
+ row.innerHTML='<div><small></small><h3 dir="auto"></h3><p></p></div><div><a class="button ghost" target="_blank" rel="noopener">زيارة المشروع ↗</a> <a class="text-link" href="#request">اطلب مشروع مشابه ←</a></div>'
+ row.querySelector('small').textContent=String(i+1).padStart(2,'0')+'   /   AWNY WEB'
+ row.querySelector('h3').textContent=title;row.querySelector('p').textContent=description
+ if(url)row.querySelector('a').href=url;else row.querySelector('a').remove()
+ if(title==='MOSHA STORE')choose(row.querySelector('.text-link'),3)
+ works.append(row)
+ })
+}
+display([{title:'MOSHA STORE',description:'صمّمنا وطوّرنا موشا ستور لعرض الملابس والإكسسوارات الرجالي.',url:'https://mosha-store-production.up.railway.app/'}])
+fetch(api+'/api/projects').then(r=>r.json()).then(data=>{if(Array.isArray(data))display(data)}).catch(()=>{})

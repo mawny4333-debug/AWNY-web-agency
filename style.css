@@ -47,7 +47,7 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .social-glow{display:inline-flex;align-items:center;gap:9px;padding:8px 13px;border-radius:30px;border:1px solid currentColor;transition:transform .25s,box-shadow .25s,filter .25s}
 .social-glow svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .instagram-glow{color:#ff70c8;box-shadow:0 0 12px #ff39b955,inset 0 0 10px #ff39b922;text-shadow:0 0 10px #ff39b9}
-.whatsapp-glow{color:#45f39a;box-shadow:0 0 12px #18d97855,inset 0 0 10px #18d97822;text-shadow:0 0 10px #18d978}
+
 .social-glow:hover{transform:translateY(-3px) scale(1.03);filter:brightness(1.2);box-shadow:0 0 24px currentColor}
 @media(max-width:520px){.pose-switch{bottom:0;gap:7px;padding:7px 9px}.pose-btn{width:38px;height:38px}.hero-art .mascot-stage>img{height:92%}}
 
@@ -71,3 +71,70 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .policy-page h1,.policy-page h2{color:#fff}.policy-page h2{margin-top:28px}.policy-page a{color:#55baff}
 .policy-page .updated{color:#9eacc5;font-size:13px}
 @media(max-width:560px){.awny-chat{right:10px;bottom:10px;width:calc(100vw - 20px);height:min(75vh,560px)}.awny-chat-launch{right:14px;bottom:14px}}
+[hidden]{display:none!important}
+.package-card,.request-box{opacity:1;translate:none}
+.spot,.project,.box{border:1px solid #ffffff26;border-radius:24px;padding:clamp(20px,3vw,42px);background:#101427;overflow-wrap:anywhere;min-width:0}
+.spot{order:2;position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;min-height:365px;background:radial-gradient(ellipse at 15% 85%,#79172f,transparent 60%),linear-gradient(135deg,#281520,#090811);transform:rotate(-2deg);margin:24px;box-shadow:0 28px 58px #0006}
+.spot:before{content:"";position:absolute;inset:-20% 48% -20% 12%;transform:skew(-24deg);background:repeating-linear-gradient(90deg,#ff374c77 0 2px,transparent 2px 11px);z-index:-1}
+.spot small,.spot .credit,.bar,.project{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.spot b,.project small{font:12px monospace;letter-spacing:2px;color:#fca9ad}
+.spot strong{font:bold italic clamp(38px,5vw,78px)/.95 Arial;letter-spacing:-.055em;text-align:left;padding:30px 0;max-width:8ch}
+.spot .credit{border-top:1px solid #ffffff40;padding-top:15px;font-size:14px}
+.spot .credit span{font-size:24px}
+.project,.box{margin:18px 0}
+.project h3{font-size:clamp(25px,3vw,46px);margin:10px 0;text-align:right}
+.project p,.box p{white-space:pre-wrap;color:#ccd4ed;line-height:1.9;max-width:58ch}
+.project .text-link{margin:12px}
+.project small,.mail,#receipt,.desk a{color:#6bcaff}
+.quick-contact,.contact-links{flex-wrap:wrap}
+.request .consent-line{display:block!important}.request .consent-line input{width:auto}
+.desk{width:min(920px,92%);margin:40px auto 100px}
+.desk input,.desk textarea,.desk select,.desk button{font:inherit;padding:12px;border:1px solid #536084;border-radius:12px;background:#090d19;color:white;max-width:100%;margin:6px 0}
+.desk button{cursor:pointer;background:#22335b}.desk button:hover,.desk button[type=submit]{background:#1269cc}
+.desk input,.desk textarea{display:block;width:100%}
+#login{max-width:430px;margin:10vh auto}
+#notice{position:sticky;top:5px;background:#19254b;display:block;border-radius:12px;color:white;z-index:4}
+#notice:not(:empty){padding:12px}
+@media(max-width:900px){.spot{width:95%;min-height:250px;margin:20px auto}.hero h1{text-align:center}.hero{grid-template-columns:minmax(0,1fr)}.request-box,.request form{grid-template-columns:minmax(0,1fr)}.hero-actions{flex-wrap:wrap}}
+.spot strong{font:900 clamp(32px,4.3vw,68px)/1.5 Cairo,Tahoma,sans-serif;letter-spacing:normal;text-align:center;max-width:none}.spot:hover{border-color:#fca9ad}
+
+/* Sculpted mail badge */
+a[href^="mailto:"]{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;overflow-wrap:anywhere}
+.gmail3d{--w:37px;display:inline-block;position:relative;width:var(--w);height:calc(var(--w)*.78);flex:none;border-radius:17%;background:linear-gradient(90deg,#4285f4 21%,#dbe3f4 21%,#fff 50%,#e1e8f6 79%,#34a853 79%);box-shadow:0 1px #d1dcf4,0 2px #adbada,0 3px #73819f,0 8px 12px #03071999,0 4px 20px #389dff42;overflow:hidden;transform:perspective(120px) rotateY(-14deg) rotateX(12deg) rotateZ(-6deg);transition:transform .28s}
+.gmail3d:before,.gmail3d:after,.gmail3d i{content:"";position:absolute;inset:0}
+.gmail3d:before{background:linear-gradient(90deg,#bf271e 21%,#ea4335 21% 79%,#fbbc04 79%);clip-path:polygon(0 0,11% 0,50% 38%,89% 0,100% 0,100% 33%,50% 80%,0 33%)}
+.gmail3d i{background:linear-gradient(135deg,#fff9,transparent 35%,transparent 65%,#0002);box-shadow:inset 0 1px 2px #fff8,inset 0 -2px 3px #10274938;border-radius:inherit}
+.gmail3d:after{background:linear-gradient(155deg,#ffffff55 30%,transparent 31%)}
+a:hover .gmail3d,a:focus-visible .gmail3d{transform:perspective(140px) rotateY(8deg) translateY(-3px) scale(1.09)}
+.chat-human .gmail3d{--w:25px}
+.chat-human{color:#cfe2ff;padding:5px}
+.awny-chat-launch,.talk{display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.talk{background:white;color:#245aec;border-radius:12px 12px 3px 12px;width:25px;height:20px;letter-spacing:1px;font:700 13px Arial}
+.awny-chat{height:min(600px,calc(100dvh - 36px));width:min(385px,calc(100vw - 24px));background:linear-gradient(150deg,#101d39,#080e1d 70%);border-color:#486694}
+.awny-chat>header{gap:12px;background:linear-gradient(115deg,#202451,#12213d)}
+.awny-chat>header div{flex:1}
+.chat-messages{min-height:0;overscroll-behavior:contain}
+.chat-messages p{font-size:14px;color:#c0d0eb;line-height:1.85;margin:4px}
+.chat-bubble{flex:none;overflow-wrap:anywhere;font:14px/1.7 Cairo,Tahoma,sans-serif;border:1px solid #ffffff15}
+.chat-bubble.bot{border-bottom-right-radius:3px}
+.chat-bubble.user{border-bottom-left-radius:3px;background:linear-gradient(120deg,#194a9c,#35358a)}
+.chat-bubble small{display:block;color:#c4d7ff;font-size:11px;margin-bottom:5px}
+#chat-form{flex-direction:column}
+#chat-form div{display:flex;gap:8px}
+#chat-form input{font-size:16px;flex:auto}
+#chat-form button,#reply button{background:linear-gradient(125deg,#1767d3,#6435cc);cursor:pointer}
+#chat-state{padding:0 14px;color:#abd6ff;font-size:12px}
+#forget{border:0;background:none;color:#8ccaff;font:inherit;text-decoration:underline;cursor:pointer}
+#newReply,#unread{background:#ffcb63;color:#251b08;border-radius:22px;padding:1px 7px;font-size:12px}
+.split{display:grid;grid-template-columns:30% minmax(0,1fr);gap:14px}
+#rooms,.thread{background:#0d162b;border:1px solid #263956;border-radius:20px;padding:14px;min-width:0}
+#rooms{max-height:65vh;overflow:auto}
+#rooms button{text-align:right;width:100%;display:grid;overflow-wrap:anywhere}
+#rooms small{color:#b6c9e8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk .activeTab{border-color:#619eff;background:#153977}
+.thread h3{margin:4px 0;overflow-wrap:anywhere}
+#history{height:42vh}
+#reply{display:flex;align-items:center;gap:10px}
+#reply textarea{resize:vertical;min-width:0}
+@media(max-width:680px){.split{grid-template-columns:minmax(0,1fr)}#rooms{display:flex;gap:8px;max-height:135px;padding:6px}#rooms button{flex:0 0 156px}#history{height:34dvh}.thread{padding:10px}.awny-chat>header{padding:9px 12px}}
+@media(prefers-reduced-motion:reduce){.gmail3d{transition:none}}

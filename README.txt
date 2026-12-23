@@ -1,18 +1,18 @@
-AWNY web (عوني ويب)
+AWNY web | تشغيل نسخة الطلبات ومعرض الأعمال
 
-Frontend:
-- index.html
-- policies.html
-- style.css / script.js / chat.js / config.js
-- assets/
+١. احتفظ بنسخة من موقعك وقاعدة بياناتك قبل النشر. فك الضغط وضع محتويات المجلد في جذر مشروع AWNY-web-agency مع الحفاظ على ملفات إثبات ملكية جوجل وأي تعديلات أحدث. الصور القديمة لم تعد مستخدمة.
+٢. استخدم المشروع الكامل لخدمة Railway الخاصة بعوني ويب. اجعل Root Directory جذر المشروع وليس backend حتى يقدر السيرفر يقرأ صفحة الإدارة. استخدم Node.js 24 وأمر التشغيل npm start. لا تحتاج لتثبيت مكتبات إضافية.
+٣. اضبط في Variables على السيرفر فقط
+ADMIN_USER = اسم تختاره
+ADMIN_PASSWORD = كلمة مرور فريدة من 14 حرفًا على الأقل بدون مسافات في الأطراف
+FRONTEND_ORIGIN = https://mawny4333-debug.github.io
+DB_FILE = /data/awny-chat.sqlite
+اربط وحدة تخزين دائمة Volume على /data قبل استقبال الطلبات، واستخدم نسخة تشغيل واحدة. لو عندك قاعدة بيانات قديمة، احتفظ بالمسار الدائم الحالي أو انقل نسخة احتياطية منها قبل تغيير المسار. لا ترفع قاعدة البيانات أو كلمات المرور إلى GitHub. لا يحتاج الشات لمفتاح ذكاء اصطناعي.
+٤. رابط الإدارة بعد نشر السيرفر
+https://lucky-wholeness-production-50286298.up.railway.app/admin.html
+لو تغير عنوان الخدمة عدّله في config.js وadmin.js. تأكد من ظهور ok على /api/health. افتح لوحة الإدارة ثم انشر الواجهة على GitHub Pages وجرّب طلبًا تجريبيًا. لا تستخدم GitHub Pages بمفرده لتخزين الطلبات.
+٥. الطلبات تظهر في اللوحة عند التحديث. زر الرد يفتح مسودة Gmail تراجعها وترسلها بنفسك. رقم الطلب مرجع للمراسلة. في تبويب معرض الأعمال يمكنك تعديل الوصف والرابط أو إضافة مشروع جديد. أحدث مشروع يظهر أولاً في المعرض.
+للتجربة المحلية عيّن متغيرات الإدارة السابقة في بيئة التشغيل واترك DB_FILE بدون تعيين ثم شغّل npm start من مجلد المشروع وافتح http://localhost:3000/admin.html أو http://localhost:3000/
 
-Backend:
-- backend/ (Node.js + Express + SQLite)
-- GitHub Pages cannot run the backend. Deploy backend separately, then set API_BASE_URL in config.js.
-- AI responses require OPENAI_API_KEY configured only on backend.
-- WhatsApp +201220343149 is designated as the human support channel.
-
-Google:
-- robots.txt and sitemap.xml are included.
-- Submit the sitemap in Google Search Console and verify site ownership.
-- SEO improvements help discovery but cannot guarantee first position on Google.
+٦. افتح «المحادثات» من لوحة الإدارة. اختار العميل بالاسم والرقم واكتب ردك واضغط «إرسال الرد». العداد يوضح الرسائل غير المقروءة داخل اللوحة. تظهر أحدث 150 رسالة لكل محادثة. لا يوجد إرسال بريد تلقائي. الصفحة النشطة بتراجع الرسائل كل 4 ثوانٍ أثناء فتح الشات، وكل 16 ثانية عند تصغيره. العميل يرجع من نفس المتصفح ونفس عنوان الموقع لمتابعة الرد. زر نسيان المحادثة يمسح مفتاح الوصول المحلي فقط. لا تستخدم جهازاً مشتركاً للإدارة وسجّل الخروج بعد الانتهاء.
+انشر ملفات السيرفر والإدارة والواجهة من نفس النسخة. المحادثات المباشرة منفصلة عن سجل المساعد الآلي السابق. لتجربة الخدمة بعد النشر افتح الموقع في نافذة خاصة وأرسل رسالة، ثم رد عليها من لوحة الإدارة في نافذة عادية.

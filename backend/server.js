@@ -1,77 +1,120 @@
-import express from 'express';
-import cors from 'cors';
-import helmet from 'helmet';
-import rateLimit from 'express-rate-limit';
-import Database from 'better-sqlite3';
-import dotenv from 'dotenv';
-dotenv.config();
-const app=express();
-app.use(helmet());
-const allowed=(process.env.FRONTEND_ORIGIN||'').split(',').map(x=>x.trim()).filter(Boolean);
-app.use(cors({origin:(origin,cb)=>{if(!origin||allowed.length===0||allowed.includes(origin))return cb(null,true);cb(new Error('Origin not allowed'));}}));
-app.use(express.json({limit:'12kb'}));
-app.use('/api/',rateLimit({windowMs:60*1000,limit:25,standardHeaders:true,legacyHeaders:false}));
-const db=new Database(process.env.DB_FILE||'awny-chat.sqlite');
-db.pragma('journal_mode = WAL');
-db.exec(`CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT,session_id TEXT NOT NULL,role TEXT NOT NULL,content TEXT NOT NULL,created_at TEXT DEFAULT CURRENT_TIMESTAMP)`);
-const insert=db.prepare('INSERT INTO messages(session_id,role,content) VALUES(?,?,?)');
-
-const faq = (q) => {
- const s = q.toLowerCase()
-  .replace(/[أإآ]/g, 'ا')
-  .replace(/ة/g, 'ه')
-  .trim();
-
- if (/السلام عليكم|سلام عليكم|اهلا|أهلا|مرحبا|هاي|hello|hi/.test(s))
-  return 'وعليكم السلام ورحمة الله وبركاته 👋 أهلاً بيك في AWNY web! تحب تعرف عن خدماتنا ولا عندك مشروع عايز تنفذه؟';
-
- if (/مين انتم|من انتم|عوني ويب|awny web|ايه هو|ما هو/.test(s))
-  return 'AWNY web وكالة متخصصة في تقديم خدمات رقمية، بنساعدك تحول فكرتك لموقع أو متجر إلكتروني بتصميم احترافي.';
-
- if (/خدمات|بتعمل|تقدم|مجالات|service/.test(s))
-  return 'خدماتنا تشمل:\n• تصميم وتطوير المواقع.\n• إنشاء المتاجر الإلكترونية.\n• التصميم الجرافيكي.\n• تصميم وتنفيذ أعمال 3D.\nقولّي محتاج إيه ونساعدك تبدأ!';
-
- if (/موقع|ويب سايت|website/.test(s))
-  return 'بنقدم تصميم وتطوير مواقع ويب بتصميم مناسب لهوية مشروعك، مع الاهتمام بتجربة المستخدم وسهولة الاستخدام.';
-
- if (/متجر|متاجر|الكتروني|تسوق/.test(s))
-  return 'بنساعدك في إنشاء متجر إلكتروني لعرض منتجاتك وتنظيمها واستقبال طلبات العملاء.';
-
- if (/جرافيك|لوجو|شعار|تصميم/.test(s))
-  return 'بنقدم خدمات التصميم الجرافيكي، ومنها تصميم الهوية البصرية والمواد الدعائية حسب احتياج مشروعك.';
-
- if (/3d|ثري دي|ثلاثي/.test(s))
-  return 'بنقدم أعمال وتصميمات 3D حسب طبيعة المشروع والفكرة المطلوبة.';
-
- if (/سعر|تكلف|بكام|price|cost/.test(s))
-  return 'التكلفة بتتحدد حسب تفاصيل المشروع. ابعتلنا فكرتك ومتطلباتك عشان فريق الدعم يقدر يحدد لك عرض مناسب.';
-
- if (/مدة|وقت|تسليم|امتى|how long/.test(s))
-  return 'مدة التنفيذ بتختلف حسب حجم المشروع ومتطلباته، وهنقدر نحددها بعد مراجعة التفاصيل.';
-
- if (/دعم|موظف|شخص|واتساب|اتواصل|تواصل/.test(s))
-  return 'تقدر تتواصل مباشرة مع فريق الدعم البشري من زر واتساب الموجود أسفل المحادثة.';
-
- if (/شكرا|متشكر|تسلم/.test(s))
-  return 'العفو! 😊 سعداء بمساعدتك في AWNY web.';
-
- return 'ممكن توضح لي طلبك أكتر؟ هل بتسأل عن تصميم المواقع، المتاجر الإلكترونية، الجرافيك، ولا خدمات 3D؟';
-};
-
-app.get('/api/health',(_req,res)=>res.json({ok:true,service:'AWNY web chat API'}));
-app.post('/api/chat',async(req,res)=>{
- const sessionId=String(req.body?.sessionId||'').slice(0,100);
- const message=String(req.body?.message||'').trim();
- if(!sessionId||!message||message.length>1000)return res.status(400).json({error:'Invalid message'});
- insert.run(sessionId,'user',message);
- let reply=faq(message);
- if(process.env.OPENAI_API_KEY){
-  try{
-   const r=await fetch('https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Authorization':`Bearer ${process.env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',messages:[{role:'system',content:'أنت مساعد موقع AWNY web (عوني ويب). أجب بالعربية المصرية باختصار ووضوح عن خدمات تصميم وتطوير المواقع والمتاجر والتصميم الجرافيكي و3D. لا تخترع أسعاراً أو مواعيد أو وعوداً. وجّه المستخدم إلى دعم واتساب للحصول على عرض نهائي. لا تطلب بيانات حساسة.'},{role:'user',content:message}],max_tokens:220})});
-   if(r.ok){const j=await r.json();reply=j.choices?.[0]?.message?.content?.trim()||reply;}
-  }catch(e){console.error('AI provider error:',e.message);}
+import {createServer} from 'node:http'
+import {DatabaseSync} from 'node:sqlite'
+import {readFileSync} from 'node:fs'
+import {randomBytes,timingSafeEqual,createHash} from 'node:crypto'
+const env=process.env, db=new DatabaseSync(env.DB_FILE||'awny-chat.sqlite')
+db.exec(`PRAGMA journal_mode=WAL;
+CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,name TEXT,email TEXT,type TEXT,details TEXT,status TEXT DEFAULT 'جديد',created INTEGER);
+CREATE TABLE IF NOT EXISTS projects(id INTEGER PRIMARY KEY AUTOINCREMENT,title TEXT,description TEXT,url TEXT);
+CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY,session_id TEXT,role TEXT,content TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP);`)
+if(!db.prepare('PRAGMA user_version').get().user_version){
+ db.exec("INSERT INTO projects(title,description,url) VALUES('MOSHA STORE','صمّمنا وطوّرنا موشا ستور لعرض الملابس والإكسسوارات الرجالي. جمعنا المنتجات وتفاصيلها وخطوات الطلب في تجربة واحدة.','https://mosha-store-production.up.railway.app/'); PRAGMA user_version=1")
+}
+db.exec(`CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,secret TEXT UNIQUE NOT NULL,name TEXT NOT NULL,seen INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS live(id INTEGER PRIMARY KEY,room INTEGER NOT NULL REFERENCES rooms(id),author TEXT,body TEXT,sent INTEGER);
+CREATE INDEX IF NOT EXISTS room_history ON live(room,id)`)
+const push=db.prepare('INSERT INTO live(room,author,body,sent) VALUES(?,?,?,?)')
+const history=id=>db.prepare('SELECT id,author,body,sent FROM live WHERE room=? ORDER BY id DESC LIMIT 150').all(id).reverse()
+const sessions=new Map(), limits=new Map()
+setInterval(()=>{limits.clear();for(const [k,v] of sessions)if(v<Date.now())sessions.delete(k)},60000).unref()
+const hash=s=>createHash('sha256').update(s).digest()
+const eq=(a,b)=>timingSafeEqual(hash(a),hash(b))
+const allowed=(env.FRONTEND_ORIGIN||'https://mawny4333-debug.github.io').split(',').map(s=>s.trim().replace(/\/$/,''))
+const files=['index.html','style.css','script.js','config.js','chat.js','policies.html','admin.html','admin.js','robots.txt','sitemap.xml']
+createServer(async(req,res)=>{
+ const p=req.url.split('?')[0], method=req.method, get=method==='GET', post=method==='POST'
+ const send=(code,data={})=>{res.writeHead(code);res.end(JSON.stringify(data))}
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('X-Content-Type-Options','nosniff')
+ res.setHeader('X-Frame-Options','DENY')
+ res.setHeader('Content-Type','application/json; charset=utf-8')
+ try{
+ if(get&&!p.startsWith('/api/')){
+  const file=p==='/'?'index.html':p.slice(1)
+  if(!files.includes(file))return send(404)
+  const buf=readFileSync(new URL('../'+file,import.meta.url))
+  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',xml:'application/xml',txt:'text/plain'})[file.split('.').pop()]+'; charset=utf-8')
+  return res.end(buf)
  }
- insert.run(sessionId,'assistant',reply);
- res.json({reply});
-});
-app.listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('AWNY API listening'));
+ const origin=req.headers.origin
+ const local=/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.host)
+ const same=(local?'http':'https')+'://'+req.headers.host
+ if(origin&&origin!==same){
+  if(!allowed.includes(origin)||p.startsWith('/api/admin'))return send(403)
+  res.setHeader('Access-Control-Allow-Origin',origin)
+  res.setHeader('Vary','Origin')
+  res.setHeader('Access-Control-Allow-Headers','Content-Type')
+  res.setHeader('Access-Control-Allow-Methods','POST, GET, OPTIONS')
+ }
+ if(method==='OPTIONS')return send(204)
+ if(get&&p==='/api/health')return send(200,{ok:true})
+ if(get&&p==='/api/projects')return send(200,db.prepare('SELECT * FROM projects ORDER BY id DESC').all())
+ if(!get&&(!post||req.headers['content-type']?.split(';')[0]!=='application/json'))return send(400)
+ const ip=env.RAILWAY_ENVIRONMENT_ID?req.headers['x-forwarded-for']?.split(',').at(-1).trim()||req.socket.remoteAddress:req.socket.remoteAddress
+ const key=ip+(p==='/api/admin/login'?'login':p==='/api/chat'?'visitor':p==='/api/admin/chats'?'staff':'api')
+ limits.set(key,(limits.get(key)||0)+1)
+ if(limits.get(key)>(key.endsWith('login')?6:key.endsWith('visitor')?120:60))return send(429)
+ let raw='',b={}
+ req.setEncoding('utf8')
+ for await(const part of req){raw+=part;if(raw.length>12000)return send(413)}
+ if(post){try{b=JSON.parse(raw)}catch{return send(400)}}
+ const val=k=>typeof b?.[k]==='string'?b[k].trim():''
+ if(post&&p==='/api/orders'){
+  const [name,email,type,details]=['name','email','type','details'].map(val)
+  if(!name||name.length>100||email.length>254||!/^\S+@[^\s@]+\.[^\s@]+$/.test(email)||/[?&#%]/.test(email)||!type||type.length>80||!details||details.length>3000||val('consent')!=='on')return send(400)
+  const id=randomBytes(6).toString('hex').toUpperCase()
+  db.prepare('INSERT INTO orders(id,name,email,type,details,created) VALUES(?,?,?,?,?,?)').run(id,name,email,type,details,Date.now())
+  return send(201,{id})
+ }
+ if(post&&p==='/api/chat'){
+  const secret=val('secret'),message=val('message'),name=val('name')
+  if(!/^[a-f0-9]{64}$/.test(secret)||message.length>1000||name.length>60)return send(400)
+  const keyHash=hash(secret).toString('hex')
+  let room=db.prepare('SELECT id FROM rooms WHERE secret=?').get(keyHash)
+  if(!room&&message){
+   if(!name)return send(400)
+   room={id:db.prepare('INSERT INTO rooms(secret,name) VALUES(?,?)').run(keyHash,name).lastInsertRowid}
+  }
+  if(!room)return send(200,{messages:[]})
+  if(message)push.run(room.id,'visitor',message,Date.now())
+  return send(200,{messages:history(room.id)})
+ }
+ const token=req.headers.cookie?.match(/(?:^|; *)awny=([a-f0-9]+)/)?.[1]
+ const cookie=(value,age)=>res.setHeader('Set-Cookie','awny='+value+'; Path=/api/admin; HttpOnly; SameSite=Strict; Max-Age='+age+(local?'':'; Secure'))
+ if(post&&p==='/api/admin/login'){
+  if(!env.ADMIN_USER||!(env.ADMIN_PASSWORD?.length>=14))return send(503)
+  if(!(eq(val('user'),env.ADMIN_USER)&eq(val('password'),env.ADMIN_PASSWORD)))return send(401)
+  const t=randomBytes(32).toString('hex')
+  sessions.set(t,Date.now()+8*3600000);cookie(t,28800);return send(200)
+ }
+ if(!(sessions.get(token)>Date.now()))return send(401)
+ if(post&&p==='/api/admin/chats'){
+  const id=Number(b?.id||0),message=val('message')
+  if(!Number.isSafeInteger(id)||message.length>1000)return send(400)
+  if(id&&!db.prepare('SELECT id FROM rooms WHERE id=?').get(id))return send(404)
+  if(message){
+   if(!id)return send(400)
+   push.run(id,'awny',message,Date.now())
+  }
+  const messages=id?history(id):[]
+  if(messages.length)db.prepare('UPDATE rooms SET seen=max(seen,?) WHERE id=?').run(messages.at(-1).id,id)
+  const rooms=db.prepare(`SELECT r.id,r.name,l.body,l.sent,
+  (SELECT count(*) FROM live WHERE room=r.id AND id>r.seen AND author='visitor') AS unread
+  FROM rooms r JOIN live l ON l.id=(SELECT max(id) FROM live WHERE room=r.id) ORDER BY l.id DESC`).all()
+  return send(200,{rooms,messages})
+ }
+ if(post&&p==='/api/admin/logout'){sessions.delete(token);cookie('',0);return send(200)}
+ if(get&&p==='/api/admin/orders')return send(200,db.prepare('SELECT * FROM orders ORDER BY created DESC').all())
+ if(post&&p==='/api/admin/status'&&['جديد','قيد التنفيذ','مكتمل','ملغي'].includes(val('status')))
+  return send(db.prepare('UPDATE orders SET status=? WHERE id=?').run(val('status'),val('id')).changes?200:404)
+ if(post&&p==='/api/admin/project'){
+  const [title,description,url]=['title','description','url'].map(val)
+  if(!title||title.length>80||!description||description.length>600||url.length>500||(url&&(!/^https:\/\//i.test(url)||!URL.canParse(url))))return send(400)
+  if(val('id'))db.prepare('UPDATE projects SET title=?,description=?,url=? WHERE id=?').run(title,description,url,val('id'))
+  else db.prepare('INSERT INTO projects(title,description,url) VALUES(?,?,?)').run(title,description,url)
+  return send(200)
+ }
+ if(post&&p==='/api/admin/remove'){db.prepare('DELETE FROM projects WHERE id=?').run(val('id'));return send(200)}
+ send(404)
+ }catch{send(500)}
+}).listen(Number(env.PORT||3000),'0.0.0.0')
