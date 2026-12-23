@@ -2,6 +2,7 @@ if(location.hostname==="mawny4333-debug.github.io")location.replace("https://luc
 const $=id=>document.getElementById(id), login=$('login'),editor=$('editor'),notice=$('notice')
 let orders=[]
 function lock(){
+ deviceAlerts.reset()
  resetChats()
  $('metrics').textContent='';$('moderation').replaceChildren();$('offers').replaceChildren();$('offer').reset();$('archivedRooms').checked=false;archivedRooms=false;showTab('inbox')
  latestRooms=[];lastUnread=0;$('stats').replaceChildren();$('newOrders').hidden=true;$('alertInfo').textContent='';$('searchOrders').value=$('roomSearch').value='' 
@@ -67,9 +68,9 @@ $('searchOrders').oninput=()=>{if(safeRender())render()}
 $('roomSearch').oninput=()=>{stamp='';showRooms(latestRooms)}
 let latestRooms=[],lastUnread=0
 $('newOrders').onclick=run(async()=>{if(!safeRender())return;showTab('inbox');$('archive').checked=false;$('filter').value='';$('searchOrders').value='';await refresh()})
-async function refresh(){orders=await call('admin/orders');login.hidden=true;$('panel').hidden=false;render();pollChats();overview().catch(()=>{})}
+async function refresh(){orders=await call('admin/orders');login.hidden=true;$('panel').hidden=false;render();pollChats();overview().catch(()=>{});deviceAlerts.init()}
 login.onsubmit=run(async()=>{await call('admin/login',Object.fromEntries(new FormData(login)));login.reset();await refresh()})
-$('logout').onclick=run(async()=>{await call('admin/logout',{});lock()})
+$('logout').onclick=run(async()=>{await call('admin/logout',{endpoint:deviceAlerts.endpoint()});lock();await deviceAlerts.unsubscribe()})
 $('filter').onchange=()=>{if(safeRender())render()}
 $('reload').onclick=run(()=>safeRender()&&refresh())
 $('ordersTab').onclick=run(async()=>{if(!safeRender())return;showTab("inbox");$('gallery').hidden=true;await refresh()})
@@ -141,7 +142,7 @@ async function pollChats(message='',file=null){
   const count=data.total-orders.length
   $('newOrders').hidden=!(count>0)
   $('newOrders').textContent='طلبات جديدة ('+count+') · عرض'
-  $('mailState').textContent=({off:'تنبيهات البريد غير مفعّلة',on:'تنبيهات البريد مضبوطة',error:'تعذّر إرسال البريد. راجع إعدادات التنبيهات.'})[data.mail]||''
+  $('mailState').textContent=({off:'تنبيهاتك على البريد غير مفعّلة',on:'تنبيهاتك على البريد مضبوطة',error:'تعذّر إرسال البريد. راجع إعدادات التنبيهات.'})[data.mail]||''
   showRooms(data.rooms)
   $('chatStatus').textContent='آخر تحديث '+new Date().toLocaleTimeString('ar-EG')
   if(!id)return
@@ -173,7 +174,7 @@ async function overview(){
  const data=await call('admin/overview',{})
  if($('panel').hidden)return
  const v=data.visits
- $('metrics').textContent='زوار اليوم بتوقيت القاهرة · '+v.today+'   /   متصفحات مختلفة · '+v.visitors+'   /   مشاهدات · '+v.views+'   /   تأكيد الطلب بالبريد · '+(data.email?'مفعّل، بانتظار الإرسال '+data.waiting:'غير مفعّل')
+ $('metrics').textContent='متصفحات اليوم بتوقيت القاهرة · '+v.today+'   /   إجمالي المتصفحات · '+v.visitors+'   /   إجمالي المشاهدات · '+v.views+'   /   تأكيد طلب العميل بالبريد · '+(data.email?'مفعّل، بانتظار الإرسال '+data.waiting:'غير مفعّل')
  $('settingsTab').textContent='الخدمات والتقييمات ('+data.reviews.filter(r=>!r.state).length+')'
  $('offers').replaceChildren();$('moderation').textContent=data.reviews.length?'':'مفيش تقييمات حاليًا.'
  for(const o of data.offers){

@@ -207,3 +207,15 @@ html[lang=en] .nav-cta{white-space:nowrap}
 @media(max-width:385px){.topbar .nav-cta{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 .chat-bubble img{max-width:100%;max-height:200px;object-fit:contain;border-radius:10px}
+#pushSection{border:1px solid #435e94;border-radius:20px;padding:18px 22px;margin:15px 0;background:linear-gradient(110deg,#182040,#101f39)}
+#pushSection h2{font-size:19px;margin:0}
+#pushSection h2:before{content:'';display:inline-block;margin-inline-end:10px;width:9px;height:9px;border-radius:50%;background:#ffc975}
+#pushSection.enabled h2:before{background:#74f6d9;box-shadow:0 0 12px #40f9dc}
+#pushSection small{color:#b4c9e6;line-height:1.8}
+#pushSection p{margin:10px 0;line-height:1.7;overflow-wrap:anywhere}
+#pushSection #pushEnable{background:#1760c3;border-color:#459bff;font-weight:bold}
+#pushSection.enabled #pushEnable{background:#162641;border-color:#7087b6}
+#pushSection #pushTest{background:#16584f;border-color:#52cdb4}
+#pushSection #pushClear{font-size:12px;color:#ffbbba;background:transparent;border-color:transparent}
+#pushSection button:disabled{opacity:.6;cursor:wait}
+#metrics{font-size:14px;line-height:2}

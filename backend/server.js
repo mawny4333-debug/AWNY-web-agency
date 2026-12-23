@@ -1,3 +1,4 @@
+import {installPush} from './device-alerts.js'
 import {install} from './plus.js'
 import {createServer} from 'node:http'
 import {DatabaseSync} from 'node:sqlite'
@@ -14,7 +15,7 @@ if(!db.prepare('PRAGMA user_version').get().user_version){
 db.exec(`CREATE TABLE IF NOT EXISTS rooms(id INTEGER PRIMARY KEY,secret TEXT UNIQUE NOT NULL,name TEXT NOT NULL,seen INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS live(id INTEGER PRIMARY KEY,room INTEGER NOT NULL REFERENCES rooms(id),author TEXT,body TEXT,sent INTEGER);
 CREATE INDEX IF NOT EXISTS room_history ON live(room,id)`)
-const plus=install(db,env)
+const plus=install(db,env),devices=installPush(db)
 const history=id=>db.prepare('SELECT l.id,l.author,l.body,l.sent,m.ext FROM live l LEFT JOIN media m ON m.mid=l.id WHERE l.room=? ORDER BY l.id DESC LIMIT 150').all(id).reverse()
 db.exec(`CREATE TABLE IF NOT EXISTS order_meta(id TEXT PRIMARY KEY REFERENCES orders(id), price TEXT DEFAULT '',due TEXT DEFAULT '',updated INTEGER,archived INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS alerts(id INTEGER PRIMARY KEY,kind TEXT,ref TEXT,created INTEGER,done INTEGER DEFAULT 0);
@@ -23,6 +24,7 @@ const orderView="SELECT o.*,coalesce(m.price,'') price,coalesce(m.due,'') due,co
 const mailEnabled=!!(env.RESEND_API_KEY&&env.ALERT_FROM)
 let sendingMail=false,mailError=false
 function alertOwner(kind,ref){
+ devices.broadcast(kind)
  if(!mailEnabled)return
  db.prepare('INSERT INTO alerts(kind,ref,created) VALUES(?,?,?)').run(kind,String(ref),Date.now())
 }
@@ -49,7 +51,7 @@ setInterval(()=>{limits.clear();for(const [k,v] of sessions)if(v<Date.now())sess
 const hash=s=>createHash('sha256').update(s).digest()
 const eq=(a,b)=>timingSafeEqual(hash(a),hash(b))
 const allowed=(env.FRONTEND_ORIGIN||'https://mawny4333-debug.github.io').split(',').map(s=>s.trim().replace(/\/$/,''))
-const files=['en.html','terms.html','extras.js','media.js','index.html','style.css','script.js','config.js','chat.js','policies.html','admin.html','admin.js','robots.txt','sitemap.xml']
+const files=['awny-sw.js','admin.webmanifest','admin-icon.png','admin-small.png','device.js','en.html','terms.html','extras.js','media.js','index.html','style.css','script.js','config.js','chat.js','policies.html','admin.html','admin.js','robots.txt','sitemap.xml']
 createServer(async(req,res)=>{
  const p=req.url.split('?')[0], method=req.method, get=method==='GET', post=method==='POST'
  const send=(code,data={})=>{res.writeHead(code);res.end(JSON.stringify(data))}
@@ -62,7 +64,7 @@ createServer(async(req,res)=>{
   const file=p==='/'?'index.html':p.slice(1)
   if(!files.includes(file))return send(404)
   const buf=readFileSync(new URL('../'+file,import.meta.url))
-  res.setHeader('Content-Type',({js:'text/javascript',html:'text/html',css:'text/css',xml:'application/xml',txt:'text/plain'})[file.split('.').pop()]+'; charset=utf-8')
+  res.setHeader('Content-Type',({png:'image/png',webmanifest:'application/manifest+json',js:'text/javascript',html:'text/html',css:'text/css',xml:'application/xml',txt:'text/plain'})[file.split('.').pop()]+'; charset=utf-8')
   return res.end(buf)
  }
  const origin=req.headers.origin
@@ -132,6 +134,7 @@ createServer(async(req,res)=>{
   sessions.set(t,Date.now()+8*3600000);cookie(t,28800);return send(200)
  }
  if(!(sessions.get(token)>Date.now()))return send(401)
+ if(post&&p==='/api/admin/push')return await devices.route(b,send)
  if(post&&['/api/admin/overview','/api/admin/offer','/api/admin/moderate','/api/admin/archive'].includes(p))return plus.route(p,b,val,send)
  if(post&&p==='/api/admin/chats'){
   const id=Number(b?.id||0),message=val('message')
@@ -150,7 +153,7 @@ createServer(async(req,res)=>{
   const total=db.prepare('SELECT count(*) n FROM orders').get().n
   return send(200,{rooms,messages,total,...plus.admin(id,rooms),mail:!mailEnabled?'off':mailError?'error':'on'})
  }
- if(post&&p==='/api/admin/logout'){sessions.delete(token);cookie('',0);return send(200)}
+ if(post&&p==='/api/admin/logout'){devices.remove(b?.endpoint);sessions.delete(token);cookie('',0);return send(200)}
  if(get&&p==='/api/admin/orders')return send(200,db.prepare(orderView+' ORDER BY created DESC').all())
  if(post&&p==='/api/admin/manage'){
   const id=val('id'),price=val('price'),due=val('due'),status=val('status')
